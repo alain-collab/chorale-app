@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<title>Chorale & Métacognition</title>
+<style>
+:root{--bg:#0f172a;--p:#1e293b;--p2:#334155;--t:#f1f5f9;--m:#94a3b8;--a:#38bdf8;--v:#a78bfa;--ok:#34d399;--w:#fbbf24;--b:#f87171;--bd:#475569}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--t);line-height:1.5}
+header{background:linear-gradient(135deg,#1e1b4b,#0f172a,#164e63);padding:14px;text-align:center;border-bottom:1px solid var(--bd)}
+header h1{margin:0;font-size:1.25rem}header p{margin:4px 0 8px;color:var(--m);font-size:.82rem}
+nav{display:flex;gap:6px;padding:8px;overflow-x:auto;max-width:1000px;margin:auto}
+nav button{flex:1;min-width:95px;padding:8px;border-radius:9px;border:1px solid var(--bd);background:var(--p);color:var(--t);font-weight:600;font-size:.78rem;cursor:pointer}
+nav button.active{background:var(--a);color:#0f172a;border-color:var(--a)}
+main{max-width:1000px;margin:auto;padding:0 10px 50px}
+section{display:none;background:var(--p);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+section.active{display:block}h2{margin:0 0 10px;font-size:1.05rem;color:#e0f2fe}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+button.btn{background:var(--p2);color:var(--t);border:1px solid var(--bd);border-radius:8px;padding:8px 11px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--a);color:#0f172a}.btn.purple{background:var(--v);color:#0f172a}
+.btn.ok{background:var(--ok);color:#052e16}.btn.danger{background:#7f1d1d;color:#fecaca}
+a.btn{text-decoration:none;display:inline-block}
+select,input,textarea{background:#0f172a;color:var(--t);border:1px solid var(--bd);border-radius:8px;padding:7px;font:inherit}
+.block{background:#0f172a;border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px}
+.block h3{margin:0 0 4px;color:var(--a);font-size:.95rem}.lyrics{white-space:pre-wrap;font-size:.98rem}
+.muted{color:var(--m);font-size:.82rem}.status{background:#0f172a;border:1px solid var(--bd);border-radius:8px;padding:8px;color:var(--m);font-size:.84rem;margin-top:6px}
+.dots{display:flex;gap:10px;justify-content:center;margin:8px 0}
+.dot{width:40px;height:40px;border-radius:50%;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--m)}
+.dot.on{background:var(--a);color:#0f172a;border-color:var(--a)}
+table{width:100%;border-collapse:collapse;font-size:.82rem}th,td{border-bottom:1px solid #263449;padding:5px}
+.note{width:56px;text-align:center;font-weight:700;color:var(--a)}
+.pitch{background:#020617;border:1px solid var(--bd);border-radius:12px;padding:14px;text-align:center}
+.pnote{font-size:2.5rem;font-weight:800;color:var(--a)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="title">Chorale & Métacognition</h1>
+  <p id="meta">La Divinité · Jean Tuernal · Arr. O. Reaud</p>
+  <div class="row" style="justify-content:center">
+    <a class="btn purple" href="./mode-soliste.html">🎤 Mode Soliste</a>
+    <button class="btn primary" id="installBtn" style="display:none">📲 Installer</button>
+  </div>
+</header>
+
+<nav>
+  <button class="active" data-tab="atril">1. Atril</button>
+  <button data-tab="rythme">2. Rythme</button>
+  <button data-tab="diapason">3. Accords</button>
+  <button data-tab="notes">4. Notes</button>
+  <button data-tab="seance">5. Séance</button>
+  <button data-tab="justesse">6. Justesse</button>
+</nav>
+
+<main>
+<section id="atril" class="active">
+  <h2>Atril du chant</h2>
+  <div class="row">
+    <select id="voz"><option value="tutti">Tutti</option><option value="sop">Soprano</option><option value="alti">Alto</option></select>
+    <button class="btn primary" onclick="window.print()">Imprimer / PDF</button>
+  </div>
+  <div id="blocks"></div>
+</section>
+
+<section id="rythme">
+  <h2>Métronome & motifs (2/4)</h2>
+  <label>BPM : <strong id="bpmL">84</strong></label>
+  <input type="range" id="bpm" min="45" max="140" value="84" style="width:100%">
+  <div class="row">
+    <button class="btn primary" id="mBtn">Démarrer</button>
+    <label><input type="checkbox" id="sub"> Doubles croches</label>
+  </div>
+  <div class="dots"><div class="dot" id="b1">1</div><div class="dot" id="b2">2</div></div>
+  <div class="row">
+    <button class="btn purple" onclick="motif('entrada')">« A-dan gran »</button>
+    <button class="btn purple" onclick="motif('soleil')">« So-leil chô »</button>
+    <button class="btn purple" onclick="motif('espera')">« Di-vi-ni-té »</button>
+  </div>
+</section>
+
+<section id="diapason">
+  <h2>Accords & notes de référence</h2>
+  <div class="row">
+    <button class="btn primary" onclick="chord('D-')">D-</button>
+    <button class="btn primary" onclick="chord('Bb')">Bb</button>
+    <button class="btn primary" onclick="chord('F')">F</button>
+    <button class="btn primary" onclick="chord('A7')">A7</button>
+  </div>
+  <div class="row">
+    <button class="btn purple" onclick="tone('D4')">D4</button>
+    <button class="btn purple" onclick="tone('F4')">F4</button>
+    <button class="btn purple" onclick="tone('A4')">A4</button>
+    <button class="btn purple" onclick="tone('C#4')">C#4 (piège Alto)</button>
+  </div>
+</section>
+
+<section id="notes">
+  <h2>Notes par voix (éditables)</h2>
+  <p class="muted">Corrigez les notes avec « ? », puis passez Conf. sur OK.</p>
+  <div class="row">
+    <button class="btn primary" onclick="playSeq('sop')">▶ Soprano</button>
+    <button class="btn purple" onclick="playSeq('alti')">▶ Alto</button>
+    <button class="btn danger" onclick="stopSeq()">■ Stop</button>
+  </div>
+  <div style="max-height:380px;overflow:auto"><table id="tbl"></table></div>
+</section>
+
+<section id="seance">
+  <h2>Séance : Planifier → Monitorer → Évaluer</h2>
+  <div class="row">
+    <select id="sBloc" style="flex:1"></select>
+    <select id="sVoz"><option value="tutti">Tutti</option><option value="sop">Soprano</option><option value="alti">Alto</option></select>
+  </div>
+  <textarea id="sObj" style="width:100%" placeholder="Objectif de la séance..."></textarea>
+  <div class="row" style="margin-top:6px">
+    <label>Erreurs prédites <input type="number" id="sPred" value="3" style="width:65px"></label>
+    <label>BPM cible <input type="number" id="sBpm" value="72" style="width:65px"></label>
+    <button class="btn primary" onclick="savePlan()">Valider plan</button>
+  </div>
+  <div class="row">
+    <label>Erreurs réelles <input type="number" id="sReal" value="0" style="width:65px"></label>
+    <button class="btn ok" onclick="saveSession()">Enregistrer la séance</button>
+  </div>
+  <div id="sStatus" class="status">Aucun plan actif.</div>
+  <div id="hist" style="margin-top:10px"></div>
+</section>
+
+<section id="justesse">
+  <h2>Entraîneur de justesse 🎤</h2>
+  <div class="row">
+    <select id="tNote"></select>
+    <button class="btn purple" onclick="tone(document.getElementById('tNote').value)">♪ Jouer</button>
+    <button class="btn primary" id="micOn">Activer micro</button>
+    <button class="btn danger" id="micOff" disabled>Arrêter</button>
+  </div>
+  <div class="pitch">
+    <div class="pnote" id="pNote">—</div>
+    <div class="muted" id="pFreq">Micro désactivé</div>
+    <div id="pMsg" class="status">Sélectionnez une note cible</div>
+  </div>
+</section>
+</main>
+
+<script>
+const S={id:"la-divinite",titre:"La Divinité",auteur:"Jean Tuernal",arrangeur:"O. Reaud",
+blocs:[
+{id:"e1",t:"Couplet 1",m:"cc. 25–38",sop:"A-dan gran / ciel la | pas-ke yo con-tan | la Di-vi-ni-té | pou tout la jou-nin",alti:"Unisson / parallèle",letra:"A - dan gran ciel la\n(2 mesures)\npas - ke yo con - tan\n(2 mesures)\nla Di - vi - ni - té\n(2 mesures)\npou tout la jou - nin",nota:"Entrée en contretemps."},
+{id:"e2",t:"Section créole / français",m:"cc. 65–86",sop:"yé la Di-vi-ni-té / A-ko-dé-é / tout la jou-nin\nsèl plé-zi sé lè mwen en bras ti ché-rie / ché-rie sé en bras’w sèl mwen",alti:"Attention C# sur « en bras »",letra:"yé la Di - vi - ni - té\nA - ko - dé - é\ntout la jou - nin\nsèl plé - zi sé lè mwen en bras ti ché - rie\nché - rie sé en bras’w sèl mwen"},
+{id:"e3",t:"Interlude Di-vi-ni-té",m:"cc. 93–104",sop:"(6 cc.) Di-vi-ni-té (5 cc.) Di-vi-ni-té",alti:"C# en A7 sur « vi »",letra:"(6 mesures)\nDi - vi - ni - té\n(5 mesures)\nDi - vi - ni - té"},
+{id:"e4",t:"Thème plé-zi sé lè mwen",m:"cc. 105–118",sop:"plé-zi sé lè mwen / en bras ti ché-rie / ché-rie sé en bras’w / sèl mwen",alti:"C# sur « en bras »",letra:"plé - zi sé lè mwen\nen bras ti ché - rie\nché - rie sé en bras’w\nsèl mwen\n\n(152 mesures d’attente)"},
+{id:"er",t:"Refrain So-leil chô",m:"cc. 273–288",sop:"So-leil chô | lan-mè chô | Mi-zik chô | tchè mwen chô",alti:"Unisson",letra:"So - leil chô\nlan - mè chô\nMi - zik chô\ntchè mwen chô"},
+{id:"co",t:"Coda",m:"cc. 369–382",sop:"Reprise du thème plé-zi",alti:"C# sur « en bras »",letra:"(thème plé-zi)\n\n(4 mesures et fin)"}
+],
+notes:[]};
+const N="C C# D D# E F F# G G# A A# B".split(" ");
+function addNote(id,b,m,l,s,a){S.notes.push({id,bloque:b,m,lyric:l,sop:s,alti:a,conf:"?"});}
+[["e1-25a","e1",25,"A","A4","A4"],["e1-25b","e1",25,"dan","A4","A4"],["e1-25c","e1",25,"gran","A4","A4"],
+["e1-27a","e1",27,"ciel","G4","G4"],["e1-27b","e1",27,"la","A4","A4"],["e1-29a","e1",29,"pas","A4","A4"],
+["e1-31a","e1",31,"con","G4","G4"],["e1-33a","e1",33,"Di","A4","A4"],["e1-35a","e1",35,"té","G4","G4"],
+["e1-37a","e1",37,"pou","F4","F4"],["e1-38a","e1",38,"jou","G4","G4"],
+["e3-99a","e3",99,"Di","A4","F4"],["e3-99b","e3",99,"vi","C#5","A4"],["e3-99c","e3",99,"ni","E5","C#5"],["e3-99d","e3",99,"té","D5","A4"],
+["e4-105a","e4",105,"plé","F4","D4"],["e4-105b","e4",105,"zi","D4","B3"],["e4-107a","e4",107,"en","F4","D4"],["e4-107b","e4",107,"bras","G4","E4"],
+["er-273a","er",273,"So","F4","F4"],["er-273b","er",273,"leil","F4","F4"],["er-273c","er",273,"chô","D4","D4"]
+].forEach(x=>addNote(...x));
+
+function esc(s){return String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")}
+function renderBlocks(){
+ const v=document.getElementById("voz").value;
+ document.getElementById("blocks").innerHTML=S.blocs.map(b=>`
+  <div class="block"><h3>${esc(b.t)}</h3><div class="muted">${esc(b.m)}</div>
+  ${v!=="alti"?`<div><b>Sop :</b> ${esc(b.sop)}</div>`:""}
+  ${v!=="sop"?`<div><b>Alto :</b> ${esc(b.alti)}</div>`:""}
+  <div class="lyrics" style="margin-top:6px">${esc(b.letra)}</div></div>`).join("");
+}
+document.getElementById("voz").onchange=renderBlocks;renderBlocks();
+
+let ctx,mRun=false,mT,idx=0;
+function ac(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();return ctx}
+function beep(f=880,d=.06,g=.25){const c=ac(),o=c.createOscillator(),v=c.createGain();o.frequency.value=f;v.gain.setValueAtTime(g,c.currentTime);v.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d);o.connect(v);v.connect(c.destination);o.start();o.stop(c.currentTime+d)}
+function tone(note,d=1.2,g=.18){const m=note.trim().match(/^([A-G][#b]?)(\d)$/);if(!m)return;let i=N.indexOf(m[1].replace("b",""));if(m[1].includes("b"))i--;if(i<0){i=11;m[2]--}const f=440*Math.pow(2,(i+(+m[2]+1)*12-69)/12);const c=ac(),o=c.createOscillator(),v=c.createGain();o.frequency.value=f;v.gain.setValueAtTime(.0001,c.currentTime);v.gain.linearRampToValueAtTime(g,c.currentTime+.05);v.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d);o.connect(v);v.connect(c.destination);o.start();o.stop(c.currentTime+d+.05)}
+function chord(n){({"D-":[146.83,220,293.66],"Bb":[116.54,174.61,233.08],"F":[174.61,220,261.63],"A7":[110,164.81,196,261.63]}[n]||[440]).forEach(f=>{const c=ac(),o=c.createOscillator(),v=c.createGain();o.type="triangle";o.frequency.value=f;v.gain.setValueAtTime(.1,c.currentTime);v.gain.exponentialRampToValueAtTime(.0001,c.currentTime+1.4);o.connect(v);v.connect(c.destination);o.start();o.stop(c.currentTime+1.4)})}
+
+const bpm=document.getElementById("bpm"),sub=document.getElementById("sub");
+bpm.oninput=()=>{document.getElementById("bpmL").textContent=bpm.value;if(mRun){stopM();startM()}};
+function startM(){mRun=true;idx=0;document.getElementById("mBtn").textContent="Arrêter";const use=sub.checked,base=60000/bpm.value/4,intv=use?base:base*2;
+ mT=setInterval(()=>{const st=use?idx:idx*2,beat=Math.floor(st/4);document.getElementById("b1").classList.toggle("on",beat===0&&st%4===0);document.getElementById("b2").classList.toggle("on",beat===1&&st%4===0);if(st%4===0)beep(beat===0?1046:784,.06,.28);else if(use)beep(523,.03,.08);idx+=use?1:2;if(idx>=8)idx=0},intv)}
+function stopM(){mRun=false;clearInterval(mT);document.getElementById("mBtn").textContent="Démarrer";document.getElementById("b1").classList.remove("on");document.getElementById("b2").classList.remove("on")}
+document.getElementById("mBtn").onclick=()=>mRun?stopM():startM();
+
+const MOT={entrada:[0,0,1,1,1,1,0,0],soleil:[0,0,1,0,1,1,1,0],espera:[0,0,0,0,1,1,1,1]};
+function motif(k){const a=MOT[k]||MOT.entrada,ms=60000/bpm.value/4;a.forEach((x,i)=>{if(x)setTimeout(()=>beep(880,.06,.2),i*ms)})}
+
+const LS="chorale-custom-"+S.id;
+function loadNotes(){const o=JSON.parse(localStorage.getItem(LS)||"null");if(o)S.notes=o}
+function saveNotes(){localStorage.setItem(LS,JSON.stringify(S.notes))}
+function renderTable(){const t=document.getElementById("tbl");t.innerHTML="<tr><th>Mes.</th><th>Syll.</th><th>Sop</th><th>Alto</th><th>Conf</th></tr>"+S.notes.map(e=>`<tr><td>${e.m}</td><td>${esc(e.lyric)}</td>
+<td><input class="note" data-id="${e.id}" data-v="sop" value="${esc(e.sop)}"></td>
+<td><input class="note" data-id="${e.id}" data-v="alti" value="${esc(e.alti)}"></td>
+<td><select data-id="${e.id}"><option ${e.conf==="?"?"selected":""}>?</option><option ${e.conf==="OK"?"selected":""}>OK</option></select></td></tr>`).join("");
+ t.oninput=e=>{if(e.target.dataset.id){const x=S.notes.find(n=>n.id===e.target.dataset.id);if(x){x[e.target.dataset.v]=e.target.value.toUpperCase();saveNotes()}}};
+ t.onchange=e=>{if(e.target.tagName==="SELECT"){const x=S.notes.find(n=>n.id===e.target.dataset.id);if(x){x.conf=e.target.value;saveNotes()}}};}
+loadNotes();renderTable();
+
+let seqT=[];function stopSeq(){seqT.forEach(clearTimeout);seqT=[]}
+function playSeq(v){stopSeq();const ms=60000/bpm.value/2;S.notes.forEach((x,i)=>{seqT.push(setTimeout(()=>{if(v==="sop")tone(x.sop,.5,.15);else if(v==="alti")tone(x.alti,.5,.15);else{tone(x.sop,.5,.12);tone(x.alti,.5,.12)}},i*ms))})}
+
+const sBloc=document.getElementById("sBloc");S.blocs.forEach(b=>sBloc.add(new Option(b.t+" ("+b.m+")",b.id)));
+let plan=null;
+function savePlan(){plan={b:sBloc.value,v:document.getElementById("sVoz").value,o:document.getElementById("sObj").value,p:+document.getElementById("sPred").value,bpm:+document.getElementById("sBpm").value};document.getElementById("sStatus").textContent="Plan actif : "+plan.o}
+function saveSession(){if(!plan)return alert("Validez le plan d'abord.");const r=+document.getElementById("sReal").value,d=r-plan.p;const arr=JSON.parse(localStorage.getItem("chorale-hist")||"[]");arr.unshift({f:new Date().toLocaleString(),o:plan.o,p:plan.p,r,d});localStorage.setItem("chorale-hist",JSON.stringify(arr));document.getElementById("hist").innerHTML=arr.map(x=>`<div class="block">${esc(x.o)} — Prédit ${x.p} / Réel ${x.r} (écart ${x.d>0?"+":""}${x.d})<div class="muted">${x.f}</div></div>`).join("");plan=null;document.getElementById("sStatus").textContent="Séance enregistrée."}
+document.getElementById("hist").innerHTML=(JSON.parse(localStorage.getItem("chorale-hist")||"[]")).map(x=>`<div class="block">${esc(x.o)} — Prédit ${x.p} / Réel ${x.r} (écart ${x.d>0?"+":""}${x.d})<div class="muted">${x.f}</div></div>`).join("");
+
+const tNote=document.getElementById("tNote");for(let o=2;o<=6;o++)N.forEach(n=>{const opt=new Option(n+o,n+o);if(n==="A"&&o===4)opt.selected=true;tNote.add(opt)});
+let mCtx,mAna,mStr,mAct=false,raf;
+document.getElementById("micOn").onclick=async()=>{try{mStr=await navigator.mediaDevices.getUserMedia({audio:true});mCtx=new(window.AudioContext||window.webkitAudioContext)();const s=mCtx.createMediaStreamSource(mStr);mAna=mCtx.createAnalyser();mAna.fftSize=2048;s.connect(mAna);mAct=true;document.getElementById("micOn").disabled=true;document.getElementById("micOff").disabled=false;loop()}catch(e){alert(e.message)}};
+document.getElementById("micOff").onclick=()=>{mAct=false;cancelAnimationFrame(raf);mStr.getTracks().forEach(t=>t.stop());mCtx.close();document.getElementById("micOn").disabled=false;document.getElementById("micOff").disabled=true;document.getElementById("pNote").textContent="—";document.getElementById("pFreq").textContent="Micro désactivé"};
+function loop(){if(!mAct)return;const b=new Float32Array(mAna.fftSize);mAna.getFloatTimeDomainData(b);const f=autoCorr(b,mCtx.sampleRate);if(f>70&&f<1500){const mid=12*Math.log2(f/440)+69,r=Math.round(mid),cents=Math.round((mid-r)*100),i=((r%12)+12)%12,o=Math.floor((r-i)/12)-1;document.getElementById("pNote").textContent=N[i]+o;document.getElementById("pFreq").textContent=f.toFixed(1)+" Hz";document.getElementById("pMsg").textContent=Math.abs(cents)<=10?"JUSTE ("+cents+" cents)":cents>0?"Trop haut (+"+cents+")":"Trop bas ("+cents+")"}else{document.getElementById("pNote").textContent="—";document.getElementById("pFreq").textContent="Silence…"}raf=requestAnimationFrame(loop)}
+function autoCorr(b,sr){const sz=b.length;let rms=0;for(let i=0;i<sz;i++)rms+=b[i]*b[i];if(Math.sqrt(rms/sz)<.008)return -1;let r1=0,r2=sz-1;for(let i=0;i<sz/2;i++)if(Math.abs(b[i])<.2){r1=i;break}for(let i=1;i<sz/2;i++)if(Math.abs(b[sz-i])<.2){r2=sz-i;break}const b2=b.slice(r1,r2),n=b2.length;if(n<32)return -1;const c=new Array(n).fill(0);for(let i=0;i<n;i++)for(let j=0;j<n-i;j++)c[i]+=b2[j]*b2[j+i];let d=0;while(d<n-1&&c[d]>c[d+1])d++;let mv=-1,mp=-1;for(let i=d;i<n;i++)if(c[i]>mv){mv=c[i];mp=i}if(mp<=0)return -1;let T0=mp;const a=(c[T0-1]+c[T0+1]-2*c[T0])/2,b2v=(c[T0+1]-c[T0-1])/2;if(a)T0-=b2v/(2*a);return T0>0?sr/T0:-1}
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll("section").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active");if(mRun)stopM()});
+let dp;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;document.getElementById("installBtn").style.display="inline-block"});
+document.getElementById("installBtn").onclick=async()=>{if(dp){dp.prompt();dp=null;document.getElementById("installBtn").style.display="none"}};
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
